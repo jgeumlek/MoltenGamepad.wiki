@@ -1,0 +1,60 @@
+This page is just a scratch space with some musings for further development. Comments are welcome.
+
+# Mouse emulation
+
+Two uinput mouse devices will be created, one each for absolute and relative events. Both will be placed under the keyboard output slot for convenience, events can be distributed to the appropriate device based on EV_ABS vs EV_REL.
+
+Some extra event translators will need to be written, and added to the appropriate automagic selection based on event type.
+- `btn2rel` When the button is held, `EV_REL` events should be generated at a consistent rate and direction.
+- `axis2rel` When the axis is outside a deadzone, `EV_REL` events should be made at a consistent rate and direction.
+- `rel2rel` Possibly do some multiplicative scaling.
+- `rel2axis` and `rel2btn`: Not really sure what the desired behavior here should be.
+
+The first two will likely need the event translator to maintain it's own thread for events.
+
+In the distant future, one might look into specialized translators for making mouse movements an FPS might expect.
+
+# Profile folders
+
+Allow the user to specify a folder in which to load all profiles. This would allow for splitting the profiles for various drivers into separate files. 
+
+Some sort of precedence would be needed, as some drivers might want to inherit events and only specify minor tweaks. 
+- Number the files to ensure their ordering?
+- Require some sort of manifest file in the folder?
+
+# Slots on Demand
+
+Currently all virtual devices are created on start-up, and can be neither created nor destroyed. One might want to create virtual devices only when input sources are connected or in use.
+
+Due to keeping concurrency simple, this will likely be implemented by having the number of `output_slot`s be fixed during runtime, but allow for an `output_slot` to create/destroy its uinput device as needed. This puts an  upper limit on how many might be in use at one time. (Growing the `output_slot` should be fine, it is freeing them that is a problem.)
+
+The main issue here is player numbering, once that support is in place. Most games will number controllers based solely on their node names, which come from the order they are created. Creation and destruction of event devices can destroy this ordering.
+
+In particular, if virtual devices are created only after an input source requests it, this means the original input device will always have precedence over its virtual replacement!
+
+# Virtual Pad Styles
+
+Related to the above, it would be nice to create a library of virtual uinput device specifications, allowing an `output_slot` to change the virtual device it presents.
+
+Any run time changes run into the same creation/destruction ordering problems.
+
+Combining this with `gendevice` files, MoltenGamepad can build up a useful easy to read library of files for a wide range of input devices, which might be of interest to other projects.
+
+# Player Numbering and LEDs
+
+Connecting to a slot can be reflected on LEDs on most console controllers these days. Each player number should somehow be associated with: a 4 LED pattern, and an RGB color.
+
+The former should handle going above 4 connected controllers if possible. The latter is useful for PS4 controllers, as well as eventually allowing that information to be used in future configuration utilities.
+
+With the above two features, there will be a disconnect with slot names and numbers. E.g. `virtpad2` might become player #1. It might be nice to allow specifying slots either name or player number.
+
+# Message Buses
+Right now, all output is just thrown onto stdout and stderr. A central message system should be built, standardizing the output for various events. 
+
+Perhaps multiple channels, allowing to hide/show specific event types, such as device connections or event remappings.
+
+This should lead to allowing bidirection communication with MoltenGamepad via a Unix Socket.
+
+# Rumble
+
+The main issue here is figuring out which devices are connected to which slot. Need to maintain lists and ensure their safety under multiple threads.
