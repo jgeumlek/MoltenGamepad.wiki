@@ -58,3 +58,14 @@ This should lead to allowing bidirection communication with MoltenGamepad via a 
 # Rumble
 
 The main issue here is figuring out which devices are connected to which slot. Need to maintain lists and ensure their safety under multiple threads.
+
+#Plugins
+
+It may be nice to allow for a folder of plugin modules to be read on start up. The main objects a plugin might want to provide:
+
+* A driver (`device_manager` + `input_source`)
+* Event translators (either basic or "advanced")
+
+The parsing already has an interface sufficient enough for many translators. The driver interface is currently quite lacking in allowing a driver to maintain its own preferences/configuration settings.
+
+With complicated event devices including gyroscope or acceleration sensors, it is unlikely I can code the appropriate translations. But some one else might, and possibly do it in a way that generalizes across devices with such sensors.
