@@ -10,7 +10,7 @@ Some extra event translators will need to be written, and added to the appropria
 - `rel2rel` Possibly do some multiplicative scaling.
 - `rel2axis` and `rel2btn`: Not really sure what the desired behavior here should be.
 
-The first two will likely need the event translator to maintain it's own thread for events.
+The first two will likely need the event translator to maintain it's own thread for events, at least as a first early implementation. A better implementation might involve each device/output slot maintaining a single thread for all such repeating events, and having the event translator just post values to that thread.
 
 In the distant future, one might look into specialized translators for making mouse movements an FPS might expect.
 
@@ -57,7 +57,7 @@ This should lead to allowing bidirection communication with MoltenGamepad via a 
 
 # Rumble
 
-The main issue here is figuring out which devices are connected to which slot. Need to maintain lists and ensure their safety under multiple threads.
+The main issue here is figuring out which devices are connected to which slot. Need to maintain lists and ensure their safety under multiple threads. Apparently uinput's rumble is still fragile? Would need some testing.
 
 #Plugins
 
@@ -66,6 +66,23 @@ It may be nice to allow for a folder of plugin modules to be read on start up. T
 * A driver (`device_manager` + `input_source`)
 * Event translators (either basic or "advanced")
 
-The parsing already has an interface sufficient enough for many translators. The driver interface is currently quite lacking in allowing a driver to maintain its own preferences/configuration settings.
+The parsing already has an interface sufficient enough for many translators, just needing to upload its desired arguments to the parser. The driver interface is currently quite lacking in allowing a driver to maintain its own preferences/configuration settings.
 
-With complicated event devices including gyroscope or acceleration sensors, it is unlikely I can code the appropriate translations. But some one else might, and possibly do it in a way that generalizes across devices with such sensors.
+With complicated event devices including gyroscope or acceleration sensors, it is unlikely I can code the appropriate translations. But some one else might, and possibly do it in a way that generalizes across devices with such sensors. Plus an easy plugin interface would allow for some wild input behaviors, but only for those who want them. 
+
+Some examples:
+
+- An input translator that runs a shell command. For someone running MG as root, it would be best not to have this.
+- A specific driver for USB devices, pulling in libusb dependencies only for the plugin. This might be a driver for a steam controller, or a Wii U gamecube adapter.
+
+# Smarter Slot Allocation
+
+Right now, MG does a first-come first-served allocation of device to virtual pads. Some set ups would actually desire having devices automatically be assigned to the same slots.
+
+- An arcade machine, with a "keyboard" arcade panel plus game pads. The most intuitive behavior is likely having the arcade panel be fixed in slots, and the game pads mapping to those same slots as pads are connected/disconnected.
+- Weird input devices like the Wii Balance Board. This device is almost useless on a slot by itself, but can be fun when combined with a controller.
+
+Loose Idea: Let every input source declare an arbitrary type. Let each slot default to accepting one device of each type.
+
+Loose Idea: Let devices request a specific slot for consistent ordering, like an arcade panel or a controller hub with numbered ports.
+
