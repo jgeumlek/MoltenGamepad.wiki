@@ -1,4 +1,4 @@
-This page is just a scratch space with some musings for further development. Comments are welcome.
+This page is just a scratch space with some musings for further development. Comments are welcome. The author is a busy grad student, and this project is likely to stall for extended periods. If you wish to contribute, feel free to tackle any of these.
 
 # Mouse emulation
 
@@ -22,6 +22,14 @@ Some sort of precedence would be needed, as some drivers might want to inherit e
 - Number the files to ensure their ordering?
 - Require some sort of manifest file in the folder?
 
+# Profile DAG
+
+Let a profile declare a parent/subscribe to changes. This behavior is already emulated in the driver/device profiles. This would be most useful in having a root `gamepad` profile, allowing a profile file to just declare what gamepad events mean, followed by the few overrides required by specific devices.
+
+For example, when playing an retro game with a gamecube controller, it has no select button, but mostly matches a standard gamepad. One would declare all game pad events, and then add an extra line saying the gamecube Z button acts as select.
+
+What should be done if a user tries to make a cycle in this DAG?
+
 # Slots on Demand
 
 Currently all virtual devices are created on start-up, and can be neither created nor destroyed. One might want to create virtual devices only when input sources are connected or in use.
@@ -31,6 +39,8 @@ Due to keeping concurrency simple, this will likely be implemented by having the
 The main issue here is player numbering, once that support is in place. Most games will number controllers based solely on their node names, which come from the order they are created. Creation and destruction of event devices can destroy this ordering.
 
 In particular, if virtual devices are created only after an input source requests it, this means the original input device will always have precedence over its virtual replacement!
+
+I consider the ability to let multiple input devices end up on the same slot as a critical feature and design goal of MG. This complicated slot allocation is not an incidental feature.
 
 # Virtual Pad Styles
 
@@ -86,3 +96,30 @@ Loose Idea: Let every input source declare an arbitrary type. Let each slot defa
 
 Loose Idea: Let devices request a specific slot for consistent ordering, like an arcade panel or a controller hub with numbered ports.
 
+# Input mapping layers/modes/shifts/???
+
+I am not sure what to call these, but essentially the behavior of letting a button change the layout/meaning of other buttons, like a shift key.
+
+The main problem here is designing a nice syntax for this, along with the `event_translator`s required to change modes (such as cycling through layouts, or only while held, etc.)
+
+`<profile>.<shift name>.<event> = ...` is simple, but complicates the logic of shuffling values around depending on how many dots we find. So far this is the best I've come up with. The user should be able to skip naming a shift, an implicit `default` shift.
+
+In profiles, shifts should have string identifiers, so it is clear that this a `driving` mode or some such. Internally, this may be mapped down to integers in the parse phase. I think it is reasonably to request that a profile declare upfront which/how many shifts it wishes to allocate.
+
+* Ideas on translators
+
+Many of these would likely involve introducing an init-phase where the translator is allowed to bind to its owner.
+
+basic translators:
+
+- calibrated versions, like a `btn2axis` where one specifies the value on press and release. Possibly even one sided, such as sending no event at all when released. Similar versions for the other translators.
+- `axis2axis` with more complicated response curves.
+- run a shell command
+- meta events, like changing to a different profile or slot. This ones likely more complicated than it is worth?
+
+advanced translators:
+
+- `<device>.(axis1,axis2) = square(axis_trans1,axis_trans2)` to convert circular axis limits to square ones. Rather than try to feed the new event values back to the device, it is likely sufficient to just let this advance translator handle it, and let `<device>.axis1 = nothing`
+- The square-to-circle version of the above.
+- `<device>.(up,down) = cycle(event1,event2,...)` to let two buttons cycle through events, like the number keys in an FPS with multiple weapons. (Obviously this cycling behavior would be useful else where too.
+- `<device>.(event,event,...) = cheatcode(...)` to allow an event only a succefuly sequence of inputs.
