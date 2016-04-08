@@ -18,7 +18,7 @@ The main fallout of this decision I see is that there is a hard constraint that 
 
 # Old cruft that should be removed
 
-These are obsolete decisions, still hanging in the code at the time of writing, but removing them is lower priority than feature fixes at the moment. This section is just an apology to whoever jumps on and wishes to contribute. Please feel free to
+These are obsolete decisions, still hanging in the code at the time of writing, but removing them is lower priority than feature fixes at the moment. This section is just an apology to whoever jumps on and wishes to contribute. These decisions have no justification.
 
 - The categories for event descriptions in `list_events`
 - The `name_info` returned by `list_devices`. Should change to some generic device iterator. (probably a functional argument that the driver handles iterating over.
