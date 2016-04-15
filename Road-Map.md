@@ -106,20 +106,29 @@ The main problem here is designing a nice syntax for this, along with the `event
 
 In profiles, shifts should have string identifiers, so it is clear that this a `driving` mode or some such. Internally, this may be mapped down to integers in the parse phase. I think it is reasonably to request that a profile declare upfront which/how many shifts it wishes to allocate.
 
-* Ideas on translators
+# Ideas on translators
 
-Many of these would likely involve introducing an init-phase where the translator is allowed to bind to its owner.
+Many of these would likely involve introducing an init-phase where the translator is allowed to bind to its owner. These are generally pipe dreams rather than priority features.
 
 basic translators:
 
 - calibrated versions, like a `btn2axis` where one specifies the value on press and release. Possibly even one sided, such as sending no event at all when released. Similar versions for the other translators.
 - `axis2axis` with more complicated response curves.
+- an axis-to-buttons method that supports redirecting to other event translators.
 - run a shell command
-- meta events, like changing to a different profile or slot. This ones likely more complicated than it is worth?
+- meta events, like changing to a different profile or slot. These ones are likely more complicated than their worth.
+- different event firings, such as a press leading to a fixed-width press, or an autofire functionality.
 
 advanced translators:
 
 - `<device>.(axis1,axis2) = square(axis_trans1,axis_trans2)` to convert circular axis limits to square ones. Rather than try to feed the new event values back to the device, it is likely sufficient to just let this advance translator handle it, and let `<device>.axis1 = nothing`
 - The square-to-circle version of the above.
-- `<device>.(up,down) = cycle(event1,event2,...)` to let two buttons cycle through events, like the number keys in an FPS with multiple weapons. (Obviously this cycling behavior would be useful else where too.
-- `<device>.(event,event,...) = cheatcode(...)` to allow an event only a succefuly sequence of inputs.
+- `<device>.(up,down) = cycle(event1,event2,...)` to let two buttons cycle through events, like the number keys in an FPS with multiple weapons. (Obviously this cycling behavior would be useful else where too.)
+- `<device>.(event,event,...) = cheatcode(...)` to allow an event only after a successful sequence of inputs.
+- A two-axis setup for pressing two buttons, where by tilting one or both buttons may be pressed.
+- A axis-with-a-toggle-button set up, like gyroscope controls only when a button is held
+
+# Axis Calibrations
+This is a crazy idea, but potentially useful. Create a framework in `input_source` for axis events to be calibrated. Note that this must occur prior to event translation! Ideally this should allow for per-device calibrations rather than just per-driver.
+
+Should allow for changing the max/min, the effective deadzone, and centering.
