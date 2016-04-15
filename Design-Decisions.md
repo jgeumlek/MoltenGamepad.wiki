@@ -8,6 +8,8 @@ This is quite possibly a bad idea, but the goal is to have the event loop
 
 be lock-free to avoid input latency. I have done no testing to see how much slow down introducing locks might bring, and so this might be a disaster without a good reason. It seems to be working fine though, as `write` calls are atomic. If you have some testing that even under a reasonable load the input delay is minor, we could save some headaches here.
 
+It will be easier to transition from attempted lock-free to lock-ful than vice versa.
+
 All other behavior is not latency critical, and should be appropriately synchronized. This includes adding/removing devices, changing profiles, parsing, and printing.
 
 # Event Translator Cloning
