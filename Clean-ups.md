@@ -1,26 +1,9 @@
 Scratch space for keeping track of some planned major refactorings.
 
-# Input Source Creation
-Currently drivers perform a series of steps when creating `input_source` objects that really should be unified and tidier.
-
-* Getting/allocating a device name. Make it a `std::string`. Let the `moltengamepad` object handle the numbering, not the driver. It's okay if this is inefficient, adding devices is not considered time critical.
-* (Optionally) asking for a slot assignment on device connection.
-* (Optionally) starting the device's own thread.
-* Loading the driver profile
-* Registering the device with the `moltengamepad` object.
 
 # Driver methods
 
-Many of the methods of a `device_manager` are glorified "update your profile, and all your devices' profiles". A proper profile subscription framework should reduce this boilerplate. Make devices subscribe to the driver's profile. This requires making devices present a profile interface.
-
-Implement a generic `for_all_devices` method. This can supplant the need for a function to list all devices.
-
-Ideally a manager should require just defining the following:
-
-1. Take a udev device ref, see if we wish to claim it. If so, create some input source(s) from it.
-2. Report all possible device events under this driver as pairs `(event_name, event_type)`, where type is key/axis/rel/option. (Perhaps options should be reported in a separate list.) (Perhaps descriptions as well. Devices should be able to present more specific descriptions)
-3. A way of iterating over devices. 
-4. (Future) report/handle driver-level options, such as automatic slot allocations.
+Still some old cruft, like entry_type that can be off-loaded to the driver's profile. Need to trim down the interface.
 
 # Split `event_change.h` into subfiles
 
