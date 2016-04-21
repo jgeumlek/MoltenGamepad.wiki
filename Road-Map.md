@@ -22,14 +22,6 @@ Some sort of precedence would be needed, as some drivers might want to inherit e
 - Number the files to ensure their ordering?
 - Require some sort of manifest file in the folder?
 
-# Profile DAG
-
-Let a profile declare a parent/subscribe to changes. This behavior is already emulated in the driver/device profiles. This would be most useful in having a root `gamepad` profile, allowing a profile file to just declare what gamepad events mean, followed by the few overrides required by specific devices.
-
-For example, when playing an retro game with a gamecube controller, it has no select button, but mostly matches a standard gamepad. One would declare all game pad events, and then add an extra line saying the gamecube Z button acts as select.
-
-What should be done if a user tries to make a cycle in this DAG?
-
 # Slots on Demand
 
 Currently all virtual devices are created on start-up, and can be neither created nor destroyed. One might want to create virtual devices only when input sources are connected or in use.
@@ -95,6 +87,8 @@ Right now, MG does a first-come first-served allocation of device to virtual pad
 Loose Idea: Let every input source declare an arbitrary type. Let each slot default to accepting one device of each type.
 
 Loose Idea: Let devices request a specific slot for consistent ordering, like an arcade panel or a controller hub with numbered ports.
+
+Loose Idea: Have the slot manager have a few allocation styles, like round-robin to some subset of the slots.
 
 # Input mapping layers/modes/shifts/???
 
