@@ -22,8 +22,7 @@ The main fallout of this decision I see is that there is a hard constraint that 
 
 These are obsolete decisions, still hanging in the code at the time of writing, but removing them is lower priority than feature fixes at the moment. This section is just an apology to whoever jumps on and wishes to contribute. These decisions have no justification.
 
-- The categories for event descriptions in `list_events`
-- The `name_info` returned by `list_devices`. Should change to some generic device iterator. (probably a functional argument that the driver handles iterating over.
+
+
 - Various functions written alone as a prototyping phase and should be gathered into a class.
-- The `event_translator` classes should be split up into files.
-- The use of `char *` instead to `std::string` in a lot of places. Most of these are not time critical, and the latter is likely more convenient.
+- The use of `char *` instead to `std::string` in a lot of internal places. Most of these are not time critical, and the latter is likely more convenient. `const char*` might still make sense for external interfaces.
