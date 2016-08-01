@@ -1,27 +1,10 @@
 Scratch space for keeping track of some planned major refactorings.
 
-
-# Driver methods
-
-Still some old cruft, like entry_type that can be off-loaded to the driver's profile. Need to trim down the interface.
-
-# Split `event_change.h` into subfiles
-
-It has become too large, and perhaps also use some macros to make the event translation logic less boilerplatey.
-
 # Clean up the generic driver
 
 There is a separation of a generic file, which controls a device node for reading, and a generic input source, of which a generic file may have several.
 
 The former's purpose/methods is a bit muddled, and likely shouldn't just be thrown in the header file.
-
-# The input source internal message passing
-
-The concurrency model assumes the input_source has complete exclusive ownership of all pointers relevant to translating events. This means other threads must interact via some message queue that the device thread reads. This has lead to an internal pipe that can read fixed-size structs.
-
-This code has been quite ad-hoc, with functionality slowly growing. It's a mess.
-
-Properly rewriting this shouldn't be too hard, just do a dispatch rather than shoving all the logic in the epoll read loop.
 
 # Explore libevdev
 Interacting with evdev devices directly isn't too bad, but this library should be a safe dependency.
