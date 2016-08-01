@@ -1,18 +1,12 @@
 This page is just a scratch space with some musings for further development. Comments are welcome. The author is a busy grad student, and this project is likely to stall for extended periods. If you wish to contribute, feel free to tackle any of these.
 
-# Mouse emulation
+# Mouse support
 
-Two uinput mouse devices will be created, one each for absolute and relative events. Both will be placed under the keyboard output slot for convenience, events can be distributed to the appropriate device based on EV_ABS vs EV_REL.
+Mouse emulation is now working, but is pretty bare bones. It targets a 100Hz polling rate.
 
-Some extra event translators will need to be written, and added to the appropriate automagic selection based on event type.
-- `btn2rel` When the button is held, `EV_REL` events should be generated at a consistent rate and direction.
-- `axis2rel` When the axis is outside a deadzone, `EV_REL` events should be made at a consistent rate and direction.
-- `rel2rel` Possibly do some multiplicative scaling.
-- `rel2axis` and `rel2btn`: Not really sure what the desired behavior here should be.
+However, there aren't any event translators that can take a rel event as input, which limits the functionality of using a mouse as an input device.
 
-The first two will likely need the event translator to maintain it's own thread for events, at least as a first early implementation. A better implementation might involve each device/output slot maintaining a single thread for all such repeating events, and having the event translator just post values to that thread.
-
-In the distant future, one might look into specialized translators for making mouse movements an FPS might expect.
+How would one map a relative movement onto a button? Onto an axis? Would the latter involve reimplementing a cursor movement scheme?
 
 # Profile folders
 
