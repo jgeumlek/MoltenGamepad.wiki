@@ -24,8 +24,6 @@ Due to keeping concurrency simple, this will likely be implemented by having the
 
 The main issue here is player numbering, once that support is in place. Most games will number controllers based solely on their node names, which come from the order they are created. Creation and destruction of event devices can destroy this ordering.
 
-In particular, if virtual devices are created only after an input source requests it, this means the original input device will always have precedence over its virtual replacement!
-
 I consider the ability to let multiple input devices end up on the same slot as a critical feature and design goal of MG. This complicated slot allocation is not an incidental feature.
 
 # Virtual Pad Styles
@@ -44,45 +42,12 @@ The former should handle going above 4 connected controllers if possible. The la
 
 With the above two features, there will be a disconnect with slot names and numbers. E.g. `virtpad2` might become player #1. It might be nice to allow specifying slots either name or player number.
 
-# Message Buses
-Right now, all output is just thrown onto stdout and stderr. A central message system should be built, standardizing the output for various events. 
-
-Perhaps multiple channels, allowing to hide/show specific event types, such as device connections or event remappings.
-
-This should lead to allowing bidirection communication with MoltenGamepad via a Unix Socket.
-
-# Rumble
-
-The main issue here is figuring out which devices are connected to which slot. Need to maintain lists and ensure their safety under multiple threads. Apparently uinput's rumble is still fragile? Would need some testing.
 
 #Plugins
 
-It may be nice to allow for a folder of plugin modules to be read on start up. The main objects a plugin might want to provide:
+Plugin framework is budding, but not used to the fullest. All plugins are statically included, and the build system isn't set up very well.
 
-* A driver (`device_manager` + `input_source`)
-* Event translators (either basic or "advanced")
 
-The parsing already has an interface sufficient enough for many translators, just needing to upload its desired arguments to the parser. The driver interface is currently quite lacking in allowing a driver to maintain its own preferences/configuration settings.
-
-With complicated event devices including gyroscope or acceleration sensors, it is unlikely I can code the appropriate translations. But some one else might, and possibly do it in a way that generalizes across devices with such sensors. Plus an easy plugin interface would allow for some wild input behaviors, but only for those who want them. 
-
-Some examples:
-
-- An input translator that runs a shell command. For someone running MG as root, it would be best not to have this.
-- A specific driver for USB devices, pulling in libusb dependencies only for the plugin. This might be a driver for a steam controller, or a Wii U gamecube adapter.
-
-# Smarter Slot Allocation
-
-Right now, MG does a first-come first-served allocation of device to virtual pads. Some set ups would actually desire having devices automatically be assigned to the same slots.
-
-- An arcade machine, with a "keyboard" arcade panel plus game pads. The most intuitive behavior is likely having the arcade panel be fixed in slots, and the game pads mapping to those same slots as pads are connected/disconnected.
-- Weird input devices like the Wii Balance Board. This device is almost useless on a slot by itself, but can be fun when combined with a controller.
-
-Loose Idea: Let every input source declare an arbitrary type. Let each slot default to accepting one device of each type.
-
-Loose Idea: Let devices request a specific slot for consistent ordering, like an arcade panel or a controller hub with numbered ports.
-
-Loose Idea: Have the slot manager have a few allocation styles, like round-robin to some subset of the slots.
 
 # Input mapping layers/modes/shifts/???
 
@@ -92,7 +57,7 @@ The main problem here is designing a nice syntax for this, along with the `event
 
 `<profile>.<shift name>.<event> = ...` is simple, but complicates the logic of shuffling values around depending on how many dots we find. So far this is the best I've come up with. The user should be able to skip naming a shift, an implicit `default` shift.
 
-In profiles, shifts should have string identifiers, so it is clear that this a `driving` mode or some such. Internally, this may be mapped down to integers in the parse phase. I think it is reasonably to request that a profile declare upfront which/how many shifts it wishes to allocate.
+In profiles, shifts should have string identifiers, so it is clear that this a `driving` mode or some such. Internally, this may be mapped down to integers in the parse phase. I think it is reasonable to require that a profile declare upfront which/how many shifts it wishes to allocate.
 
 # Ideas on translators
 
@@ -111,7 +76,7 @@ advanced translators:
 
 - `<device>.(axis1,axis2) = square(axis_trans1,axis_trans2)` to convert circular axis limits to square ones. Rather than try to feed the new event values back to the device, it is likely sufficient to just let this advance translator handle it, and let `<device>.axis1 = nothing`
 - The square-to-circle version of the above.
-- `<device>.(up,down) = cycle(event1,event2,...)` to let two buttons cycle through events, like the number keys in an FPS with multiple weapons. (Obviously this cycling behavior would be useful else where too.)
+- `<device>.(up,down) = cycle(event1,event2,...)` to let two buttons cycle through events, like the number keys in an FPS with multiple weapons.
 - `<device>.(event,event,...) = cheatcode(...)` to allow an event only after a successful sequence of inputs.
 - A two-axis setup for pressing two buttons, where by tilting one or both buttons may be pressed.
 - A axis-with-a-toggle-button set up, like gyroscope controls only when a button is held
