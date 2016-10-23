@@ -18,11 +18,4 @@ Event translators are stored in profiles and such as objects able to clone thems
 
 The main fallout of this decision I see is that there is a hard constraint that two events of different types (ABS vs. KEY vs. REL) cannot have the same name, as they'd have to somehow share a translator.
 
-# Old cruft that should be removed
-
-These are obsolete decisions, still hanging in the code at the time of writing, but removing them is lower priority than feature fixes at the moment. This section is just an apology to whoever jumps on and wishes to contribute. These decisions have no justification.
-
-
-
-- Various functions written alone as a prototyping phase and should be gathered into a class.
-- The use of `char *` instead to `std::string` in a lot of internal places. Most of these are not time critical, and the latter is likely more convenient. `const char*` might still make sense for external interfaces.
+With the addition of optional parameters, the effort of parsing in every device thread is likely worth it now. A future version will transition profiles to storing just strings in the future.
