@@ -38,3 +38,7 @@ Input Scripts runs Javascript files on inputs, allowing for great flexibility in
 
 Input Scripts does not appear to target the slot allocation behavior of MG.
 
+
+## Steam Controller
+
+In a sense, MG is attempting to make any device as flexible as a steam controller. MG has to handle much more flexibility in input sources, and will probably never be as slick or easy to use as Steam's built in controller API.
