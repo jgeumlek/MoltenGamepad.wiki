@@ -1,4 +1,4 @@
-MG expects the wii devices to be connected through your bluetooth system, bluez. Many desktops have guis for this, and bluetoothctl is the standard commandline utility.
+MG expects the wii devices to be connected through your bluetooth system, bluez. Many desktop environments have GUIs for this, and bluetoothctl is the standard commandline utility.
 
 When pairing, use the red sync button, not the (1)+(2) button shortcut. The latter does not appear to work with bluez for new wii remotes (such as those with motion plus, and a -TR suffix)?
 
