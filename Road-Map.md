@@ -22,7 +22,7 @@ Currently all virtual devices are created on start-up, and can be neither create
 
 Due to keeping concurrency simple, this will likely be implemented by having the number of `output_slot`s be fixed during runtime, but allow for an `output_slot` to create/destroy its uinput device as needed. This puts an  upper limit on how many might be in use at one time. (Growing the `output_slot` should be fine, it is freeing them that is a problem.)
 
-The main issue here is player numbering, once that support is in place. Most games will number controllers based solely on their node names, which come from the order they are created. Creation and destruction of event devices can destroy this ordering.
+The main issue here is player numbering, once that support is in place. Most games will number controllers based solely on their node names, which come from the order they are created. Creation and destruction of event devices can destroy this ordering. Some games might go by order connected, which can differ the device node numbering when low-numbered gaps are created. Others might use jsX nodes, which could also be a different order. (And some things seem to be lazy and depend on js0...)
 
 I consider the ability to let multiple input devices end up on the same slot as a critical feature and design goal of MG. This complicated slot allocation is not an incidental feature.
 
@@ -38,14 +38,11 @@ Combining this with `gendevice` files, MoltenGamepad can build up a useful easy 
 
 Connecting to a slot can be reflected on LEDs on most console controllers these days. Each player number should somehow be associated with: a 4 LED pattern, and an RGB color.
 
-The former should handle going above 4 connected controllers if possible. The latter is useful for PS4 controllers, as well as eventually allowing that information to be used in future configuration utilities.
+The former should handle going above 4 connected controllers if possible. The RGB value is useful for PS4 controllers, as well as eventually allowing that information to be used in future configuration utilities.
+
+Perhaps it should just be a player number, and let the drivers determine the LED pattern. Some might not be able to control all four independently.
 
 With the above two features, there will be a disconnect with slot names and numbers. E.g. `virtpad2` might become player #1. It might be nice to allow specifying slots either name or player number.
-
-
-#Plugins
-
-Plugin framework is budding, but not used to the fullest. All plugins are statically included, and the build system isn't set up very well.
 
 
 
@@ -75,7 +72,6 @@ basic translators:
 advanced translators:
 
 - `<device>.(axis1,axis2) = square(axis_trans1,axis_trans2)` to convert circular axis limits to square ones. Rather than try to feed the new event values back to the device, it is likely sufficient to just let this advance translator handle it, and let `<device>.axis1 = nothing`
-- The square-to-circle version of the above.
 - `<device>.(up,down) = cycle(event1,event2,...)` to let two buttons cycle through events, like the number keys in an FPS with multiple weapons.
 - `<device>.(event,event,...) = cheatcode(...)` to allow an event only after a successful sequence of inputs.
 - A two-axis setup for pressing two buttons, where by tilting one or both buttons may be pressed.
